@@ -1,0 +1,24 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
+[Semantic Versioning](https://semver.org/).
+
+## [0.1.0] - 2026-11-28
+
+First public release.
+
+### Added
+
+- Core (`bangla-input`): Avro-style phonetic transliteration (`transliterate`,
+  `transliterateWord`, `phoneticKey`), the candidate search over a built-in curated word list
+  (loaded lazily as its own chunk), autocorrect for English-style spellings, learned choices
+  (`createLocalLearnStore`, `createMemoryLearnStore`), the popup state machine (`composeKey`),
+  the popup store, the on/off mode with the Ctrl+M shortcut, and the Bijoy (SutonnyMJ) to
+  Unicode converter (`bijoyToUnicode`, `looksLikeBijoy`).
+- `bangla-input/dom`: phonetic typing for plain `<input>` and `<textarea>` elements.
+- `bangla-input/prosemirror`: ProseMirror plugin, Tiptap extension and Bijoy conversion of a
+  document or selection.
+- `bangla-input/react`: candidate popup, toggle button, `usePhoneticKeyDown` and a provider.
+
+[0.1.0]: https://github.com/sarwar-uddin/bangla-input/releases/tag/v0.1.0
