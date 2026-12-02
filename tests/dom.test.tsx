@@ -48,6 +48,29 @@ const type = (el: HTMLInputElement, s: string) => {
   for (const ch of s) press(el, ch);
 };
 
+/** A phone keyboard: an "Unidentified" keydown, then the text as a beforeinput insertText. */
+function phoneText(el: HTMLInputElement, data: string) {
+  el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Unidentified', bubbles: true, cancelable: true }));
+  const e = new InputEvent('beforeinput', { inputType: 'insertText', data, bubbles: true, cancelable: true });
+  if (el.dispatchEvent(e)) {
+    const at = el.selectionStart ?? el.value.length;
+    el.value = el.value.slice(0, at) + data + el.value.slice(el.selectionEnd ?? at);
+    el.setSelectionRange(at + data.length, at + data.length);
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+}
+const phone = (el: HTMLInputElement, s: string) => {
+  for (const ch of s) phoneText(el, ch);
+};
+/** The end of an IME composition (happy-dom has no CompositionEvent with data). */
+function composed(el: HTMLInputElement, data: string) {
+  el.dispatchEvent(Object.assign(new Event('compositionend', { bubbles: true }), { data }));
+}
+function phoneKey(el: HTMLInputElement, inputType: string) {
+  el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Unidentified', bubbles: true, cancelable: true }));
+  el.dispatchEvent(new InputEvent('beforeinput', { inputType, bubbles: true, cancelable: true }));
+}
+
 function setup(enabled = true) {
   const form = document.createElement('form');
   const input = document.createElement('input');
@@ -120,6 +143,46 @@ describe('DOM field composer', () => {
     detach();
     press(input, 'k');
     expect(input.value.endsWith('k')).toBe(true);
+  });
+
+  it('phone keyboards: text inserted with no real key press converts as it is typed', () => {
+    const { input } = setup();
+    phone(input, 'bari');
+    expect(nfc(input.value)).toBe(nfc('বাড়ি'));
+    expect(popup.get()!.latin).toBe('bari');
+    phoneKey(input, 'deleteContentBackward');
+    expect(popup.get()!.latin).toBe('bar');
+    phone(input, 'i ');
+    expect(nfc(input.value)).toBe(nfc('বাড়ি '));
+    expect(popup.get()).toBeNull();
+    // A whole word at once (a suggestion strip, voice) is typed key by key.
+    phoneText(input, 'ami');
+    expect(input.value.endsWith('আমি')).toBe(true);
+  });
+
+  it('phone keyboards: a composed romanized word is converted when the keyboard finishes it', () => {
+    const { input } = setup();
+    input.value = 'ami';
+    input.setSelectionRange(3, 3);
+    composed(input, 'ami');
+    expect(input.value).toBe('আমি');
+    expect(popup.get()!.latin).toBe('ami');
+    phone(input, ' ');
+    expect(input.value).toBe('আমি ');
+    // Other scripts are left alone.
+    input.value = 'আমি 日本';
+    input.setSelectionRange(6, 6);
+    composed(input, '日本');
+    expect(input.value).toBe('আমি 日本');
+  });
+
+  it('a real key press is not handled twice by its beforeinput', () => {
+    const { input } = setup();
+    type(input, 'dhaka');
+    // Space with a live word: keydown commits it and lets the browser insert the space.
+    press(input, ' ');
+    input.dispatchEvent(new InputEvent('beforeinput', { inputType: 'insertText', data: ' ', cancelable: true }));
+    expect(input.value).toBe('ঢাকা ');
   });
 
   it('respects maxLength', () => {

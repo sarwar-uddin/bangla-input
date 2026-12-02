@@ -7,5 +7,5 @@ export default defineConfig([
   js.configs.recommended,
   ...tseslint.configs.recommended,
   reactHooks.configs.flat['recommended-latest'],
-  globalIgnores(['node_modules/**', 'dist/**', 'coverage/**']),
+  globalIgnores(['node_modules/**', 'dist/**', 'coverage/**', 'site/**']),
 ]);

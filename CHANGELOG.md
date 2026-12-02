@@ -4,6 +4,19 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `bangla-input/dom`: phone keyboards. `attach` also handles text inserted without a real key
+  press (`beforeinput`) through the per-key path, and converts a romanized word that the keyboard
+  composed as a whole when the composition ends.
+
+### Fixed
+
+- `bangla-input/dom`: a phone keyboard's placeholder keydown ("Unidentified") no longer ends the
+  word being composed.
+
 ## [0.1.0] - 2026-11-28
 
 First public release.

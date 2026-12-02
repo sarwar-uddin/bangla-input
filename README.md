@@ -274,15 +274,21 @@ custom properties, each with a light default. Set them on the portal container o
 
 ## Browsers and mobile
 
-Phonetic typing works from `keydown` events, so it is meant for **physical keyboards**. Touch
-keyboards compose whole words through the IME and do not deliver usable per-key events; keys
-pressed during an IME composition are ignored, so nothing breaks, but there is nothing to gain
-either. The usual setup is to offer the toggle only where a fine pointer is available, for
-example with `matchMedia('(any-pointer: fine)')`, and to hide it on touch-only devices. The Bijoy
-converter has no such limitation.
+Phonetic typing works from `keydown` events with a physical keyboard. Phone keyboards send no
+usable key presses, so for plain fields `composer.attach(el)` also listens to what they send
+instead:
 
-It uses only standard DOM APIs (`keydown`, `selectionStart`, `getComputedStyle`) and no
-browser-specific code. Never enable it on fields that must stay Latin,
+- Text inserted without a real key press (`beforeinput` with `insertText`) goes through the same
+  per-key path, so the word converts and the popup follows as it is typed.
+- Keyboards that compose a whole word before handing it over (Gboard with suggestions on, for
+  example) show the romanized word while it is composed; it is converted, with the popup open on
+  it, as soon as the keyboard finishes the word. Compositions in other scripts are left alone.
+
+The ProseMirror and React adapters still work from `keydown` only. The Bijoy converter works
+anywhere.
+
+It uses only standard DOM APIs (`keydown`, `beforeinput`, `compositionend`, `selectionStart`,
+`getComputedStyle`) and no browser-specific code. Never enable it on fields that must stay Latin,
 such as e-mail addresses, URLs or slugs.
 
 ## Not affiliated with Avro Keyboard

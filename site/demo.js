@@ -29,8 +29,6 @@ showMode();
 toggle.addEventListener('click', () => { mode.toggle(); field.focus(); });
 document.addEventListener('keydown', (e) => { if (isPhoneticShortcut(e)) { e.preventDefault(); mode.toggle(); } });
 
-// Phone keyboards send keydown with key "Unidentified": live typing can't work there.
-field.addEventListener('keydown', (e) => { if (e.key === 'Unidentified' || e.keyCode === 229) $('#mobile-note').hidden = false; });
 
 // The candidate popup, drawn from the popup store (what the React PhoneticPopup does).
 const pop = document.createElement('div');
