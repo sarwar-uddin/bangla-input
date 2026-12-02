@@ -1,6 +1,6 @@
 {
   "name": "bangla-input",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Bangla input for the web without a Bangla keyboard: Avro-style phonetic typing with a candidate popup, and a Bijoy (SutonnyMJ) to Unicode converter. Zero-dependency core with DOM, ProseMirror/Tiptap and React layers.",
   "license": "MIT",
   "author": "Sarwar Uddin",
