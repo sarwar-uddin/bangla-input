@@ -50,8 +50,15 @@ const type = (el: HTMLInputElement, s: string) => {
 
 /** A phone keyboard: an "Unidentified" keydown, then the text as a beforeinput insertText. */
 function phoneText(el: HTMLInputElement, data: string) {
-  el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Unidentified', bubbles: true, cancelable: true }));
-  const e = new InputEvent('beforeinput', { inputType: 'insertText', data, bubbles: true, cancelable: true });
+  el.dispatchEvent(
+    new KeyboardEvent('keydown', { key: 'Unidentified', bubbles: true, cancelable: true }),
+  );
+  const e = new InputEvent('beforeinput', {
+    inputType: 'insertText',
+    data,
+    bubbles: true,
+    cancelable: true,
+  });
   if (el.dispatchEvent(e)) {
     const at = el.selectionStart ?? el.value.length;
     el.value = el.value.slice(0, at) + data + el.value.slice(el.selectionEnd ?? at);
@@ -67,7 +74,9 @@ function composed(el: HTMLInputElement, data: string) {
   el.dispatchEvent(Object.assign(new Event('compositionend', { bubbles: true }), { data }));
 }
 function phoneKey(el: HTMLInputElement, inputType: string) {
-  el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Unidentified', bubbles: true, cancelable: true }));
+  el.dispatchEvent(
+    new KeyboardEvent('keydown', { key: 'Unidentified', bubbles: true, cancelable: true }),
+  );
   el.dispatchEvent(new InputEvent('beforeinput', { inputType, bubbles: true, cancelable: true }));
 }
 
@@ -181,7 +190,9 @@ describe('DOM field composer', () => {
     type(input, 'dhaka');
     // Space with a live word: keydown commits it and lets the browser insert the space.
     press(input, ' ');
-    input.dispatchEvent(new InputEvent('beforeinput', { inputType: 'insertText', data: ' ', cancelable: true }));
+    input.dispatchEvent(
+      new InputEvent('beforeinput', { inputType: 'insertText', data: ' ', cancelable: true }),
+    );
     expect(input.value).toBe('ঢাকা ');
   });
 

@@ -168,6 +168,107 @@ describe('candidate popup in a ProseMirror editor', () => {
   });
 });
 
+describe('phone keyboards in a ProseMirror editor', () => {
+  function phoneEditor() {
+    const plugins = [phoneticPlugin({ engine, isEnabled: () => true })];
+    let state = EditorState.create({
+      schema,
+      doc: schema.node('doc', null, [schema.node('paragraph')]),
+      plugins,
+    });
+    const view = {
+      composing: false,
+      get state() {
+        return state;
+      },
+      dispatch: (tr: Parameters<EditorState['apply']>[0]) => {
+        state = state.apply(tr);
+      },
+      focus: () => {},
+    };
+    const props = plugins[0]!.props;
+    const dom = (name: string, event: object) =>
+      (props.handleDOMEvents as Record<string, (v: never, e: never) => boolean>)[name]!.call(
+        plugins[0]!,
+        view as never,
+        event as never,
+      );
+    /** An "Unidentified" keydown, then the text as a beforeinput insertText. */
+    const phone = (data: string) => {
+      const unidentified = {
+        key: 'Unidentified',
+        keyCode: 229,
+        ctrlKey: false,
+        metaKey: false,
+        altKey: false,
+      };
+      props.handleKeyDown!.call(plugins[0]!, view as never, unidentified as never);
+      let prevented = false;
+      const e = {
+        inputType: 'insertText',
+        data,
+        isComposing: false,
+        preventDefault: () => (prevented = true),
+      };
+      dom('beforeinput', e);
+      if (!prevented) view.dispatch(state.tr.insertText(data));
+    };
+    const backspace = () => {
+      let prevented = false;
+      dom('beforeinput', {
+        inputType: 'deleteContentBackward',
+        data: null,
+        isComposing: false,
+        preventDefault: () => (prevented = true),
+      });
+      return prevented;
+    };
+    return {
+      view,
+      phone,
+      backspace,
+      compose: (word: string) => {
+        view.dispatch(state.tr.insertText(word));
+        dom('compositionend', { data: word });
+      },
+      text: () => state.doc.textContent.normalize('NFC'),
+    };
+  }
+
+  it('converts text inserted without a real key press, letter by letter', () => {
+    const e = phoneEditor();
+    for (const ch of 'bari') e.phone(ch);
+    expect(e.text()).toBe(nfc('বাড়ি'));
+    expect(defaultPopupStore.get()!.latin).toBe('bari');
+    expect(e.backspace()).toBe(true);
+    expect(defaultPopupStore.get()!.latin).toBe('bar');
+    for (const ch of 'i ') e.phone(ch);
+    expect(e.text()).toBe(nfc('বাড়ি '));
+    expect(defaultPopupStore.get()).toBeNull();
+    e.phone('ami');
+    expect(e.text()).toBe(nfc('বাড়ি আমি'));
+  });
+
+  it('converts a composed romanized word when the composition ends', async () => {
+    const e = phoneEditor();
+    e.compose('ami');
+    expect(e.text()).toBe('ami');
+    await new Promise((r) => setTimeout(r, 60));
+    expect(e.text()).toBe('আমি');
+    expect(defaultPopupStore.get()!.latin).toBe('ami');
+  });
+
+  it('a key typed right after the composition converts the word first', () => {
+    const e = phoneEditor();
+    e.compose('ami');
+    e.phone(' ');
+    expect(e.text()).toBe('আমি ');
+    e.compose('日本');
+    e.phone(' ');
+    expect(e.text()).toBe('আমি 日本 ');
+  });
+});
+
 describe('Tiptap extension', () => {
   it('requires an engine', () => {
     const ext = PhoneticTyping.configure({ isEnabled: () => true });

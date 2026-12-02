@@ -275,8 +275,8 @@ custom properties, each with a light default. Set them on the portal container o
 ## Browsers and mobile
 
 Phonetic typing works from `keydown` events with a physical keyboard. Phone keyboards send no
-usable key presses, so for plain fields `composer.attach(el)` also listens to what they send
-instead:
+usable key presses, so `composer.attach(el)` for plain fields and the ProseMirror plugin (and
+so the Tiptap extension) also listen to what they send instead:
 
 - Text inserted without a real key press (`beforeinput` with `insertText`) goes through the same
   per-key path, so the word converts and the popup follows as it is typed.
@@ -284,8 +284,9 @@ instead:
   example) show the romanized word while it is composed; it is converted, with the popup open on
   it, as soon as the keyboard finishes the word. Compositions in other scripts are left alone.
 
-The ProseMirror and React adapters still work from `keydown` only. The Bijoy converter works
-anywhere.
+The React hook `usePhoneticKeyDown` still works from `keydown` only; for phones, attach the DOM
+composer to the field instead (`composer.attach(ref.current)` in an effect). The Bijoy converter
+works anywhere.
 
 It uses only standard DOM APIs (`keydown`, `beforeinput`, `compositionend`, `selectionStart`,
 `getComputedStyle`) and no browser-specific code. Never enable it on fields that must stay Latin,

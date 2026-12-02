@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `bangla-input/prosemirror`: phone keyboards in ProseMirror and Tiptap, as in 0.2.0 for plain
+  fields: text inserted without a real key press goes through the per-key path, Backspace on a
+  phone edits the open word, and a romanized word the keyboard composed as a whole is converted
+  when the composition ends (or as soon as the next key arrives).
+
 ## [0.2.0] - 2026-12-03
 
 ### Added

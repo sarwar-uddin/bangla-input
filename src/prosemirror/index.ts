@@ -27,9 +27,18 @@ export type PhoneticPluginOptions = {
 
 export const phoneticPluginKey = new PluginKey('phoneticTyping');
 
+/** Keydowns that phone keyboards and IMEs send in place of the real key. */
+const VIRTUAL_KEYS = new Set(['Unidentified', 'Process']);
+/** A word a phone keyboard composed that is worth converting: romanized Bangla. */
+const LATIN_WORD = /^[A-Za-z`^]+$/;
+
 /**
  * The phonetic typing plugin. Put it ahead of your keymaps (Tiptap: high priority) so Enter,
  * Tab and the arrows reach the candidate popup first.
+ *
+ * Phone keyboards send no usable keydown. Text they insert without a real key press
+ * (`beforeinput` insertText) goes through the same per-key path, and a romanized word they
+ * compose as a whole (IME composition, as Gboard does) is converted when the composition ends.
  */
 export function phoneticPlugin(options: PhoneticPluginOptions): Plugin {
   const { engine, isEnabled } = options;
@@ -48,6 +57,64 @@ export function phoneticPlugin(options: PhoneticPluginOptions): Plugin {
   const isCurrent = (view: EditorView) =>
     view.state.selection.empty &&
     compositionIsCurrent(composition, view.state.selection.from, textOf(view.state));
+
+  /** Runs one key through the composer at from..to; inserts it if the composer leaves it. */
+  const feed = (view: EditorView, key: string, from: number, to: number): boolean => {
+    const { state } = view;
+    const result = composeKey(
+      key,
+      key !== key.toLowerCase(),
+      from,
+      to,
+      composition,
+      textOf(state),
+      engine,
+    );
+    composition = result.composition;
+    if (result.edit) {
+      const { from: a, to: b, text } = result.edit;
+      view.dispatch(state.tr.insertText(text, a, b).scrollIntoView());
+    }
+    if (composition) publish(view);
+    else popup.hide(owner);
+    return result.handled;
+  };
+  /** Types characters as if from keys, starting at from..to. */
+  const typeChars = (view: EditorView, chars: string[], from: number, to: number) => {
+    engine.ensureDictionary?.();
+    for (const ch of chars) {
+      if (!feed(view, ch, from, to))
+        view.dispatch(view.state.tr.insertText(ch, from, to).scrollIntoView());
+      from = to = view.state.selection.from;
+    }
+  };
+
+  // Whether the text about to be inserted comes from a real key press (already seen by keydown).
+  let realKey = false;
+  // A romanized word a phone keyboard just composed, waiting for ProseMirror to take it in.
+  let composed: string | null = null;
+  let composedTimer: ReturnType<typeof setTimeout> | undefined;
+  /** Converts the composed word if it is still right before the cursor. */
+  const flushComposed = (view: EditorView) => {
+    const word = composed;
+    composed = null;
+    clearTimeout(composedTimer);
+    if (!word || !isEnabled()) return;
+    const { from, to, empty } = view.state.selection;
+    const start = from - word.length;
+    if (!empty || start < 0 || textOf(view.state)(start, from) !== word) return;
+    close();
+    view.dispatch(view.state.tr.delete(start, to));
+    typeChars(view, [...word], start, start);
+  };
+  const waitForComposed = (view: EditorView, tries = 0) => {
+    clearTimeout(composedTimer);
+    composedTimer = setTimeout(() => {
+      // ProseMirror finishes a composition a moment after compositionend.
+      if (view.composing && tries < 10) waitForComposed(view, tries + 1);
+      else flushComposed(view);
+    }, 30);
+  };
 
   const publish = (view: EditorView) => {
     const c = composition;
@@ -81,6 +148,13 @@ export function phoneticPlugin(options: PhoneticPluginOptions): Plugin {
     key: phoneticPluginKey,
     props: {
       handleKeyDown(view, event) {
+        // A phone keyboard's placeholder keydown: what it types arrives as an input event.
+        if (VIRTUAL_KEYS.has(event.key) || event.keyCode === 229) {
+          realKey = false;
+          return false;
+        }
+        realKey = true;
+        flushComposed(view);
         if (!isEnabled() || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) {
           close();
           return false;
@@ -108,6 +182,42 @@ export function phoneticPlugin(options: PhoneticPluginOptions): Plugin {
         return result.handled;
       },
       handleDOMEvents: {
+        keyup: () => {
+          realKey = false;
+          return false;
+        },
+        input: () => {
+          realKey = false;
+          return false;
+        },
+        beforeinput: (view, event) => {
+          const e = event as InputEvent;
+          if (realKey || e.isComposing || view.composing || !isEnabled()) return false;
+          flushComposed(view);
+          const { from, to } = view.state.selection;
+          if (e.inputType === 'insertText' && e.data) {
+            e.preventDefault();
+            typeChars(view, [...e.data], from, to);
+            return true;
+          }
+          if (e.inputType === 'deleteContentBackward' && composition && isCurrent(view)) {
+            engine.ensureDictionary?.();
+            if (feed(view, 'Backspace', from, to)) {
+              e.preventDefault();
+              return true;
+            }
+          }
+          return false;
+        },
+        compositionend: (view, event) => {
+          realKey = false;
+          const word = (event as CompositionEvent).data;
+          if (isEnabled() && word && LATIN_WORD.test(word)) {
+            composed = word;
+            waitForComposed(view);
+          }
+          return false;
+        },
         blur: () => {
           close();
           return false;
@@ -123,7 +233,10 @@ export function phoneticPlugin(options: PhoneticPluginOptions): Plugin {
         // Undo, a toolbar command or a collaborator's change ended the word.
         if (composition && !isCurrent(view)) close();
       },
-      destroy: close,
+      destroy: () => {
+        clearTimeout(composedTimer);
+        close();
+      },
     }),
   });
 }
