@@ -3,8 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>bangla-input</title>
-<meta name="description" content="bangla-input is a small JavaScript library for Bangla input on the web: Avro-style phonetic typing with a candidate popup, and a Bijoy (SutonnyMJ) to Unicode converter.">
+<title>bangla-input: type Bangla on the web without a Bangla keyboard</title>
+<meta name="description" content="A small JavaScript library for Bangla input on the web: Avro-style phonetic typing with a candidate popup, and a Bijoy (SutonnyMJ) to Unicode converter. Try it on this page.">
+<meta name="theme-color" content="#FAF8F4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151518" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="bangla-input · বাংলা লিখুন">
+<meta property="og:description" content="Avro-style phonetic typing with a candidate popup, and Bijoy to Unicode conversion, for any web page. Zero-dependency core, MIT.">
+<meta property="og:url" content="https://sarwaruddin.com/bangla-input/">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/bn-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="modulepreload" href="lib/index.js">
@@ -12,213 +17,176 @@
 </head>
 <body>
 
-<div id="sidebar">
-  <a class="toc-title" href="#">bangla-input</a> <span class="version">(0.1.0)</span>
-  <ul class="toc">
-    <li>» <a href="https://github.com/sarwar-uddin/bangla-input">GitHub Repository</a></li>
-    <li>» <a href="https://www.npmjs.com/package/bangla-input">npm package</a></li>
-    <li>» <a href="https://github.com/sarwar-uddin/bangla-input/issues">Issues</a></li>
-    <li>» <a href="https://sarwaruddin.com/">sarwaruddin.com</a></li>
+<header class="bar">
+  <a class="home" href="https://sarwaruddin.com/">← sarwaruddin.com</a>
+  <nav>
+    <a href="#try">Try it</a>
+    <a href="#use">Use it</a>
+    <a href="https://www.npmjs.com/package/bangla-input">npm</a>
+    <a href="https://github.com/sarwar-uddin/bangla-input">Source</a>
+  </nav>
+</header>
+
+<main>
+
+<section class="hero">
+  <p class="pkg">bangla-input <span>0.1.0</span></p>
+  <h1>Type Bangla on the web<br>without a Bangla keyboard.</h1>
+  <p class="bn-h" lang="bn">বাংলা লিখুন, যেকোনো ওয়েবসাইটে।</p>
+  <p class="lede">A small JavaScript library for any text field: Avro-style phonetic typing with a popup of real Bangla words as you type, and a converter that turns old Bijoy text into Unicode. Try both below.</p>
+  <div class="install">
+    <code id="npm-cmd">npm install bangla-input</code>
+    <button type="button" class="copy" data-copy="#npm-cmd">Copy</button>
+  </div>
+  <ul class="facts">
+    <li>Zero-dependency core</li>
+    <li>Plain inputs, Tiptap / ProseMirror, React</li>
+    <li>TypeScript types</li>
+    <li>MIT licence</li>
   </ul>
-  <a class="toc-section" href="#introduction">Introduction</a>
-  <a class="toc-section" href="#installation">Installation</a>
-  <a class="toc-section" href="#demo">Demo</a>
-  <ul class="toc">
-    <li>– <a href="#phonetic">phonetic typing</a></li>
-    <li>– <a href="#romanized">romanized text</a></li>
-    <li>– <a href="#bijoy">Bijoy to Unicode</a></li>
-  </ul>
-  <a class="toc-section" href="#chart">Phonetic chart</a>
-  <a class="toc-section" href="#usage">Usage</a>
-  <ul class="toc">
-    <li>– <a href="#core">core</a></li>
-    <li>– <a href="#dom">input / textarea</a></li>
-    <li>– <a href="#tiptap">Tiptap / ProseMirror</a></li>
-    <li>– <a href="#react">React</a></li>
-  </ul>
-  <a class="toc-section" href="#keys">Keyboard</a>
-  <a class="toc-section" href="#dictionary">Dictionary &amp; learning</a>
-  <a class="toc-section" href="#changelog">Change log</a>
-  <a class="toc-section" href="#license">License</a>
-</div>
+</section>
 
-<div class="container">
+<section id="try" class="try">
+  <div class="tabs" role="tablist" aria-label="Demo">
+    <button role="tab" id="tab-type" aria-controls="p-type" aria-selected="true">Phonetic typing</button>
+    <button role="tab" id="tab-roman" aria-controls="p-roman" aria-selected="false" tabindex="-1">Convert a romanized text</button>
+    <button role="tab" id="tab-bijoy" aria-controls="p-bijoy" aria-selected="false" tabindex="-1">Bijoy → Unicode</button>
+  </div>
 
-<h1 id="introduction">bangla-input</h1>
-<p class="bn-sub" lang="bn">বাংলা লিখুন, বাংলা কিবোর্ড ছাড়াই।</p>
+  <div class="panel" id="p-type" role="tabpanel" aria-labelledby="tab-type">
+    <div class="tools">
+      <button type="button" class="toggle" id="toggle" aria-pressed="true" title="Ctrl+M"><span class="sw" aria-hidden="true"></span><span class="lbl">বাংলা</span></button>
+      <span class="hint"><kbd>Ctrl</kbd>+<kbd>M</kbd> switches</span>
+      <span class="spacer"></span>
+      <button type="button" class="ghost" id="clear-type">Clear</button>
+      <button type="button" class="ghost copy" data-copy="#field">Copy</button>
+    </div>
+    <textarea id="field" lang="bn" rows="6" spellcheck="false" autocomplete="off" autocapitalize="off"
+      placeholder="Type in English letters: ami banglay gan gai"></textarea>
+    <div class="replay">
+      <span>Watch it type:</span>
+      <button type="button" class="chip" data-type="ami banglay gan gai. ">ami banglay gan gai.</button>
+      <button type="button" class="chip" data-type="dhaka shohore ajke brishTi hocche. ">dhaka shohore ajke brishTi hocche.</button>
+      <button type="button" class="chip" data-type="bhalobasha ">bhalobasha</button>
+      <button type="button" class="chip" data-type="sorkar ">sorkar</button>
+    </div>
+    <p class="note" id="mobile-note" hidden>Your keyboard doesn't send individual key presses, which live typing needs (most phone keyboards don't). Use <button type="button" class="link" data-goto="tab-roman">Convert a romanized text</button> instead. It works anywhere.</p>
+    <p class="note">While a word is open, <kbd>↓</kbd>/<kbd>Tab</kbd> moves through the suggestions, <kbd>Space</kbd> takes one, <kbd>Esc</kbd> keeps the strict spelling. Pick something other than the first suggestion and it comes first next time.</p>
+  </div>
 
-<p>
-  <b>bangla-input</b> is a small JavaScript library for typing Bangla on the web, for people without a Bangla keyboard.
-  It does two things:
-</p>
-<ul>
-  <li><b>Phonetic typing</b> in any <code>&lt;input&gt;</code>, <code>&lt;textarea&gt;</code> or rich-text editor, following the conventions of
-    <a href="https://www.omicronlab.com/">Avro Phonetic</a>: type <tt>ami banglay gan gai</tt>, get <span lang="bn">আমি বাংলায় গান গাই</span>.
-    While a word is typed, a popup offers the real Bangla words it could be, ranked by how common they are.</li>
-  <li><b>Bijoy to Unicode</b>: text typed with the Bijoy keyboard into a SutonnyMJ font (<tt>Avwg evsjvq Mvb MvB</tt>) is converted to proper Unicode Bangla.</li>
-</ul>
-<p>
-  The core has no dependencies and runs in Node and the browser. Thin adapters add phonetic typing to plain form fields,
-  ProseMirror and Tiptap editors, and React. The project is
-  <a href="https://github.com/sarwar-uddin/bangla-input">hosted on GitHub</a>, released under the
-  <a href="#license">MIT license</a>, and bug reports and word-list corrections are welcome on the
-  <a href="https://github.com/sarwar-uddin/bangla-input/issues">issue tracker</a>.
-</p>
+  <div class="panel" id="p-roman" role="tabpanel" aria-labelledby="tab-roman" hidden>
+    <div class="two">
+      <label><span class="cap">Romanized</span>
+        <textarea id="roman-in" rows="7" spellcheck="false" autocomplete="off" autocapitalize="off">amar sOnar bangla, ami tOmay bhalobasi.</textarea>
+      </label>
+      <label><span class="cap">Bangla <button type="button" class="ghost copy" data-copy="#roman-out">Copy</button></span>
+        <textarea id="roman-out" rows="7" lang="bn" readonly></textarea>
+      </label>
+    </div>
+    <p class="note">This is the strict conversion, letter by letter, with no dictionary, so it works on phones too. Capitals pick the other letter: <code>O</code> ো, <code>T</code> ট, <code>Sh</code> ষ. See the chart below.</p>
+  </div>
 
-<h2 id="installation">Installation</h2>
-<pre>npm install bangla-input</pre>
-<p>
-  The package is ESM only, with TypeScript types included, and needs Node 22 or newer on the server.
-  The adapters use optional peer dependencies, so install only what you use:
-</p>
-<table class="plain">
-  <tr><th>Import</th><th>What</th><th>Needs</th></tr>
-  <tr><td><code>bangla-input</code></td><td>Engine, suggestions, autocorrect, learning, dictionary, popup state, on/off mode, Bijoy converter</td><td>nothing</td></tr>
-  <tr><td><code>bangla-input/dom</code></td><td>Phonetic typing for plain <code>&lt;input&gt;</code> and <code>&lt;textarea&gt;</code></td><td>a browser</td></tr>
-  <tr><td><code>bangla-input/prosemirror</code></td><td>ProseMirror plugin, Tiptap extension, Bijoy conversion of a document</td><td><code>@tiptap/core</code>, <code>@tiptap/pm</code></td></tr>
-  <tr><td><code>bangla-input/react</code></td><td>Candidate popup, toggle button, hooks, provider</td><td><code>react</code> 19+</td></tr>
-</table>
-<p>The built-in word list is about 20 KB gzipped and is loaded lazily, as its own chunk, the first time it's needed.</p>
+  <div class="panel" id="p-bijoy" role="tabpanel" aria-labelledby="tab-bijoy" hidden>
+    <div class="two">
+      <label><span class="cap">Bijoy text (as it looks without the SutonnyMJ font)</span>
+        <textarea id="bijoy-in" rows="7" spellcheck="false" autocomplete="off">Avgvi †mvbvi evsjv, Avwg †Zvgvq fvjevwm|</textarea>
+      </label>
+      <label><span class="cap">Unicode <button type="button" class="ghost copy" data-copy="#bijoy-out">Copy</button></span>
+        <textarea id="bijoy-out" rows="7" lang="bn" readonly></textarea>
+      </label>
+    </div>
+    <p class="note" id="bijoy-note">Paste text from an old document typed with the Bijoy keyboard. Vowel signs and reph that Bijoy stores in visual order are moved back into logical order.</p>
+  </div>
+</section>
 
-<h2 id="demo">Demo</h2>
-<p>Everything below is running the library itself, version 0.1.0. Nothing you type leaves the page.</p>
+<section class="what">
+  <div>
+    <h2>Typing</h2>
+    <p>Follows the conventions people already know from Avro Phonetic: capitals for the other letter, conjuncts formed automatically, a backtick to break one, <code>.</code> for the dari <span lang="bn">।</span>, digits as Bangla digits.</p>
+  </div>
+  <div>
+    <h2>Suggestions</h2>
+    <p>Each word is read loosely (i as <span lang="bn">ি</span> or <span lang="bn">ী</span>, s as <span lang="bn">স শ ষ</span>) and every reading that spells a real word is offered, ranked by how common it is. English-style spellings like <code>dhaka</code> are corrected, and common inflections like <span lang="bn">ঢাকায়, সরকারের</span> are understood.</p>
+  </div>
+  <div>
+    <h2>Bijoy</h2>
+    <p>Decades of Bangla documents were typed in Bijoy with SutonnyMJ fonts. Without the font they show up as Latin gibberish. One call turns them into Unicode that searches, sorts and displays everywhere.</p>
+  </div>
+</section>
 
-<h3 id="phonetic">Phonetic typing</h3>
-<p>
-  Type in English letters. The word you're typing is shown in Bangla as you go, with suggestions underneath:
-  <kbd>↓</kbd> or <kbd>Tab</kbd> moves through them, <kbd>Space</kbd> takes one, <kbd>Esc</kbd> keeps the strict spelling.
-  If you pick something other than the first suggestion, it comes first next time.
-</p>
-<div class="demo">
-  <p class="demo-bar">
-    <label><input type="checkbox" id="toggle" checked> Bangla typing on</label> <span class="dim">(<kbd>Ctrl</kbd>+<kbd>M</kbd>)</span>
-    &nbsp;·&nbsp; <button type="button" id="clear-type">Clear</button> <button type="button" class="copy" data-copy="#field">Copy</button>
-  </p>
-  <textarea id="field" lang="bn" rows="5" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="ami banglay gan gai"></textarea>
-  <p class="demo-bar">Or let it type an example:
-    <a href="#phonetic" data-type="ami banglay gan gai. ">ami banglay gan gai.</a>,
-    <a href="#phonetic" data-type="dhaka shohore ajke brishTi hocche. ">dhaka shohore ajke brishTi hocche.</a>,
-    <a href="#phonetic" data-type="bhalobasha ">bhalobasha</a>,
-    <a href="#phonetic" data-type="sorkar ">sorkar</a>
-  </p>
-  <p class="warning" id="mobile-note" hidden>
-    Your keyboard isn't sending individual key presses, which live typing needs. Most phone keyboards don't.
-    Use the <a href="#romanized">romanized text</a> converter below instead.
-  </p>
-</div>
+<section class="chart-sec">
+  <h2>Phonetic chart</h2>
+  <p class="sub">Every cell below was converted by the library as this page loaded.</p>
+  <h3>Vowels</h3>
+  <div class="chart" data-keys="o a i I u U rri e OI O OU"></div>
+  <h3>Vowel signs</h3>
+  <div class="chart" data-keys="ka ki kI ku kU ke kOI kO kOU"></div>
+  <h3>Consonants</h3>
+  <div class="chart" data-keys="k kh g gh Ng c ch j jh NG T Th D Dh N t th d dh n p ph b bh m z r l sh S Sh s h R Rh y"></div>
+  <h3>Conjuncts and signs</h3>
+  <div class="chart" data-keys="kka kya kra rka kkh gg nd ng ^ t`` 2026 ."></div>
+</section>
 
-<h3 id="romanized">Romanized text</h3>
-<p>
-  <code>transliterate(text)</code> converts a whole text, letter by letter, without the dictionary.
-  It works on any device. Capitals pick the other letter: <tt>O</tt> <span lang="bn">ো</span>, <tt>T</tt> <span lang="bn">ট</span>, <tt>Sh</tt> <span lang="bn">ষ</span>; see the <a href="#chart">chart</a>.
-</p>
-<div class="demo two">
-  <div><label for="roman-in">Romanized:</label>
-    <textarea id="roman-in" class="mono" rows="5" spellcheck="false" autocomplete="off" autocapitalize="off">amar sOnar bangla, ami tOmay bhalobasi.</textarea></div>
-  <div><label for="roman-out">Bangla:</label> <button type="button" class="copy small" data-copy="#roman-out">Copy</button>
-    <textarea id="roman-out" lang="bn" rows="5" readonly></textarea></div>
-</div>
+<section id="use" class="use">
+  <h2>Use it</h2>
+  <p class="sub">Install from npm and use whichever layer you need. The core runs in Node and the browser. The dictionary (about 20 KB gzipped) loads lazily as its own chunk.</p>
+  <div class="tabs code-tabs" role="tablist" aria-label="Code examples">
+    <button role="tab" aria-selected="true" aria-controls="c-core" id="ct-core">Core</button>
+    <button role="tab" aria-selected="false" aria-controls="c-dom" id="ct-dom" tabindex="-1">Input / textarea</button>
+    <button role="tab" aria-selected="false" aria-controls="c-tiptap" id="ct-tiptap" tabindex="-1">Tiptap</button>
+    <button role="tab" aria-selected="false" aria-controls="c-react" id="ct-react" tabindex="-1">React</button>
+  </div>
+<pre class="code" id="c-core" role="tabpanel" aria-labelledby="ct-core"><code><span class="k">import</span> { bijoyToUnicode, createPhoneticEngine, transliterate } <span class="k">from</span> <span class="s">'bangla-input'</span>;
 
-<h3 id="bijoy">Bijoy to Unicode</h3>
-<p>
-  <code>bijoyToUnicode(text)</code> converts text typed with the Bijoy keyboard, as it looks without the SutonnyMJ font,
-  moving vowel signs and reph from visual back into logical order.
-</p>
-<div class="demo two">
-  <div><label for="bijoy-in">Bijoy:</label>
-    <textarea id="bijoy-in" class="mono" rows="5" spellcheck="false" autocomplete="off">Avgvi †mvbvi evsjv, Avwg †Zvgvq fvjevwm|</textarea></div>
-  <div><label for="bijoy-out">Unicode:</label> <button type="button" class="copy small" data-copy="#bijoy-out">Copy</button>
-    <textarea id="bijoy-out" lang="bn" rows="5" readonly></textarea></div>
-</div>
-<p class="warning" id="bijoy-note" hidden>That doesn't look like Bijoy text. It may already be Unicode, or plain English.</p>
+transliterate(<span class="s">'ami banglay gan gai.'</span>); <span class="c">// 'আমি বাংলায় গান গাই।'</span>
+bijoyToUnicode(<span class="s">'Avwg evsjvq Mvb MvB'</span>); <span class="c">// 'আমি বাংলায় গান গাই'</span>
 
-<h2 id="chart">Phonetic chart</h2>
-<p>Each entry was converted by the library when this page loaded.</p>
-<table class="chart" id="chart-table">
-  <tr><th>Vowels</th><td data-keys="o a i I u U rri e OI O OU"></td></tr>
-  <tr><th>Vowel signs</th><td data-keys="ka ki kI ku kU ke kOI kO kOU"></td></tr>
-  <tr><th>Consonants</th><td data-keys="k kh g gh Ng c ch j jh NG T Th D Dh N t th d dh n p ph b bh m z r l sh S Sh s h R Rh y"></td></tr>
-  <tr><th>Conjuncts</th><td data-keys="kka kya kra rka kkh gg nd"></td></tr>
-  <tr><th>Signs</th><td data-keys="ng ^ t`` 2026 ."></td></tr>
-</table>
-<p>A backtick breaks a conjunct (<tt>k`ka</tt> <span lang="bn">ককা</span>), and one right after a full stop keeps it a full stop.</p>
+<span class="k">const</span> engine = createPhoneticEngine();
+<span class="k">await</span> engine.loadDictionary();
+engine.candidates(<span class="s">'sorkar'</span>); <span class="c">// ['সরকার', 'সর্কার']</span></code></pre>
+<pre class="code" id="c-dom" role="tabpanel" aria-labelledby="ct-dom" hidden><code><span class="k">import</span> { createPhoneticEngine, createPhoneticMode, defaultPopupStore } <span class="k">from</span> <span class="s">'bangla-input'</span>;
+<span class="k">import</span> { createFieldComposer } <span class="k">from</span> <span class="s">'bangla-input/dom'</span>;
 
-<h2 id="usage">Usage</h2>
+<span class="k">const</span> engine = createPhoneticEngine();
+<span class="k">const</span> mode = createPhoneticMode({ storageKey: <span class="s">'my-app.phonetic'</span> });
+<span class="k">const</span> composer = createFieldComposer({ engine, isEnabled: mode.get });
+composer.attach(document.querySelector(<span class="s">'textarea'</span>));
 
-<p id="core"><b class="header">core</b> <code>bangla-input</code><br>
-  The engine, with no DOM. Convert whole strings, or ask for the candidates of one romanized word.</p>
-<pre><b>import</b> { bijoyToUnicode, createPhoneticEngine, transliterate } <b>from</b> 'bangla-input';
+<span class="c">// Draw the suggestions yourself, or use the React popup:</span>
+defaultPopupStore.subscribe(() => render(defaultPopupStore.get()));</code></pre>
+<pre class="code" id="c-tiptap" role="tabpanel" aria-labelledby="ct-tiptap" hidden><code><span class="k">import</span> { PhoneticTyping, convertBijoyInEditor } <span class="k">from</span> <span class="s">'bangla-input/prosemirror'</span>;
 
-transliterate('ami banglay gan gai.');   <i>// 'আমি বাংলায় গান গাই।'</i>
-bijoyToUnicode('Avwg evsjvq Mvb MvB');   <i>// 'আমি বাংলায় গান গাই'</i>
-
-<b>const</b> engine = createPhoneticEngine();
-<b>await</b> engine.loadDictionary();
-engine.candidates('sorkar');            <i>// ['সরকার', 'সর্কার']</i></pre>
-
-<p id="dom"><b class="header">input / textarea</b> <code>bangla-input/dom</code><br>
-  Attach phonetic typing to a plain field. The composer publishes the open word to a popup store; draw it yourself, or use the React popup.
-  The demo above draws it in about thirty lines of plain JavaScript.</p>
-<pre><b>import</b> { createPhoneticEngine, createPhoneticMode, defaultPopupStore } <b>from</b> 'bangla-input';
-<b>import</b> { createFieldComposer } <b>from</b> 'bangla-input/dom';
-
-<b>const</b> engine = createPhoneticEngine();
-<b>const</b> mode = createPhoneticMode({ storageKey: 'my-app.phonetic' });
-<b>const</b> composer = createFieldComposer({ engine, isEnabled: mode.get });
-composer.attach(document.querySelector('textarea'));
-
-defaultPopupStore.subscribe(() =&gt; render(defaultPopupStore.get()));</pre>
-
-<p id="tiptap"><b class="header">Tiptap / ProseMirror</b> <code>bangla-input/prosemirror</code><br>
-  A Tiptap extension (or a plain ProseMirror plugin), and Bijoy conversion of a selection or a whole document with its marks kept.</p>
-<pre>useEditor({
+useEditor({
   extensions: [StarterKit, PhoneticTyping.configure({ engine, isEnabled: mode.get })],
 });
 
-convertBijoyInEditor(editor);</pre>
+convertBijoyInEditor(editor); <span class="c">// the selection, or the whole document; marks survive</span></code></pre>
+<pre class="code" id="c-react" role="tabpanel" aria-labelledby="ct-react" hidden><code><span class="k">import</span> { BanglaInputProvider, PhoneticPopup, PhoneticToggle, usePhoneticKeyDown } <span class="k">from</span> <span class="s">'bangla-input/react'</span>;
 
-<p id="react"><b class="header">React</b> <code>bangla-input/react</code><br>
-  A provider, the candidate popup, an on/off toggle and a key-down hook. The entry is marked <code>'use client'</code> for the Next.js app router.</p>
-<pre>&lt;BanglaInputProvider engine={engine} mode={mode}&gt;
-  &lt;PhoneticToggle /&gt;
-  &lt;textarea onKeyDown={usePhoneticKeyDown()} /&gt;
-  &lt;PhoneticPopup /&gt;
-&lt;/BanglaInputProvider&gt;</pre>
-<p>The full API, the theming variables and the accessibility notes are in the <a href="https://github.com/sarwar-uddin/bangla-input#readme">README</a>.</p>
+<span class="k">function</span> Editor() {
+  <span class="k">return</span> (
+    &lt;BanglaInputProvider engine={engine} mode={mode}&gt;
+      &lt;PhoneticToggle /&gt;
+      &lt;Field /&gt;
+      &lt;PhoneticPopup /&gt;
+    &lt;/BanglaInputProvider&gt;
+  );
+}
 
-<h2 id="keys">Keyboard</h2>
-<table class="plain">
-  <tr><th>Key</th><th>While a word is open</th></tr>
-  <tr><td>letters, digits</td><td>Extend the word; the field shows the best candidate. Digits are typed as Bangla digits.</td></tr>
-  <tr><td><kbd>↓</kbd> <kbd>Tab</kbd> / <kbd>↑</kbd> <kbd>Shift+Tab</kbd></td><td>Move through the candidates</td></tr>
-  <tr><td><kbd>Space</kbd>, punctuation</td><td>Take the highlighted word, then type the key</td></tr>
-  <tr><td><kbd>.</kbd></td><td>Becomes the dari <span lang="bn">।</span>; a backtick right after turns it back</td></tr>
-  <tr><td><kbd>Enter</kbd></td><td>Take the word; inserts nothing only if the highlight was moved</td></tr>
-  <tr><td><kbd>Esc</kbd></td><td>Keep the strict conversion and close</td></tr>
-  <tr><td><kbd>Backspace</kbd></td><td>Drop the last romanized key and suggest again</td></tr>
-  <tr><td><kbd>Ctrl+M</kbd></td><td>Switch phonetic typing on or off, as in Avro</td></tr>
-</table>
-<p>With the switch off, fields are left completely alone, so a system Bangla keyboard keeps working.</p>
+<span class="k">function</span> Field() {
+  <span class="k">return</span> &lt;textarea onKeyDown={usePhoneticKeyDown()} /&gt;;
+}</code></pre>
+  <p class="more">The full API, keyboard behaviour, theming variables and accessibility notes are in the <a href="https://github.com/sarwar-uddin/bangla-input#readme">README</a>.</p>
+</section>
 
-<h2 id="dictionary">Dictionary &amp; learning</h2>
-<p>Candidates for a romanized word come, in this order, from:</p>
-<ol>
-  <li><b>Learned choices.</b> A candidate picked over the default is remembered for that spelling, in memory or in <code>localStorage</code>.</li>
-  <li><b>Autocorrect.</b> A curated list of English-style spellings: <tt>dhaka</tt> <span lang="bn">ঢাকা</span>, <tt>bangladesh</tt> <span lang="bn">বাংলাদেশ</span>.</li>
-  <li><b>Dictionary readings.</b> The word is read loosely (i as <span lang="bn">ি</span> or <span lang="bn">ী</span>, s as <span lang="bn">স শ ষ</span>, a missing o as the inherent vowel or a conjunct), and every reading that spells a known word, or a known word with a common ending (<span lang="bn">ঢাকায়, সরকারের</span>), is offered, ranked by frequency.</li>
-  <li><b>The strict conversion</b>, always last.</li>
-</ol>
-<p>Until the word list has loaded, typing falls back to learned, autocorrect and strict, so it never waits.</p>
+</main>
 
-<h2 id="changelog">Change log</h2>
-<p><b class="header">0.1.0</b> <small>November 28, 2026</small> · <a href="https://github.com/sarwar-uddin/bangla-input">Source</a><br>
-  Initial release: phonetic engine with candidate popup, dictionary and learning; Bijoy converter; DOM, ProseMirror/Tiptap and React adapters.</p>
+<footer>
+  <p>bangla-input is free software under the <a href="https://github.com/sarwar-uddin/bangla-input/blob/main/LICENSE">MIT licence</a>. Bugs and word-list corrections go to <a href="https://github.com/sarwar-uddin/bangla-input/issues">GitHub issues</a>. Type: IBM Plex Sans and Mono, Noto Sans Bengali (<a href="assets/fonts/OFL.txt">SIL OFL 1.1</a>). Made by <a href="https://sarwaruddin.com/">Sarwar Uddin</a> in Dhaka.</p>
+  <p class="fine">This page runs the library itself, version 0.1.0. Nothing you type leaves your browser. Learned suggestions and the on/off switch are kept in localStorage.</p>
+</footer>
 
-<h2 id="license">License</h2>
-<p>bangla-input is released under the <a href="https://github.com/sarwar-uddin/bangla-input/blob/main/LICENSE">MIT license</a>. Copyright © 2026 Sarwar Uddin.</p>
-<p class="dim">Bangla is set in Noto Sans Bengali (<a href="assets/fonts/OFL.txt">SIL OFL 1.1</a>).</p>
-
-</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script type="module" src="demo.js"></script>
 </body>
 </html>

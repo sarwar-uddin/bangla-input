@@ -19,12 +19,14 @@ engine.ensureDictionary();
 const toggle = $('#toggle');
 const showMode = () => {
   const on = mode.get();
-  toggle.checked = on;
+  toggle.setAttribute('aria-pressed', String(on));
+  toggle.querySelector('.lbl').textContent = on ? 'বাংলা' : 'English';
+  toggle.querySelector('.lbl').lang = on ? 'bn' : 'en';
   if (!on) store.hide();
 };
 mode.subscribe(showMode);
 showMode();
-toggle.addEventListener('change', () => { mode.set(toggle.checked); field.focus(); });
+toggle.addEventListener('click', () => { mode.toggle(); field.focus(); });
 document.addEventListener('keydown', (e) => { if (isPhoneticShortcut(e)) { e.preventDefault(); mode.toggle(); } });
 
 // Phone keyboards send keydown with key "Unidentified": live typing can't work there.
@@ -66,8 +68,7 @@ addEventListener('resize', place);
 
 // "Watch it type": feed the same keys a person would, through the composer.
 let typing = 0;
-document.querySelectorAll('[data-type]').forEach((chip) => chip.addEventListener('click', async (e) => {
-  e.preventDefault();
+document.querySelectorAll('[data-type]').forEach((chip) => chip.addEventListener('click', async () => {
   const run = ++typing;
   if (!mode.get()) mode.set(true);
   field.focus();
@@ -95,21 +96,44 @@ $('#roman-in').addEventListener('input', roman); roman();
 const bijoy = () => {
   const s = $('#bijoy-in').value;
   $('#bijoy-out').value = bijoyToUnicode(s);
-  $('#bijoy-note').hidden = !(s.trim().length > 3 && !looksLikeBijoy(s));
+  $('#bijoy-note').classList.toggle('warn', s.trim().length > 3 && !looksLikeBijoy(s));
+  $('#bijoy-note').textContent = s.trim().length > 3 && !looksLikeBijoy(s)
+    ? "This doesn't look like Bijoy text. It may already be Unicode, or plain English."
+    : 'Paste text from an old document typed with the Bijoy keyboard. Vowel signs and reph that Bijoy stores in visual order are moved back into logical order.';
 };
 $('#bijoy-in').addEventListener('input', bijoy); bijoy();
 
 // ---------- the chart, converted by the library
-document.querySelectorAll('.chart [data-keys]').forEach((el) => {
-  el.innerHTML = el.dataset.keys.split(' ').map((k) => `<span class="ch"><span lang="bn">${esc(transliterate(k))}</span><tt>${esc(k)}</tt></span>`).join(' ');
+document.querySelectorAll('.chart').forEach((el) => {
+  el.innerHTML = el.dataset.keys.split(' ').map((k) => `<div class="cell"><span class="bn" lang="bn">${esc(transliterate(k))}</span><code>${esc(k)}</code></div>`).join('');
 });
 
+// ---------- tabs (demo + code), with arrow keys
+document.querySelectorAll('[role=tablist]').forEach((list) => {
+  const tabs = [...list.querySelectorAll('[role=tab]')];
+  const select = (t) => {
+    tabs.forEach((x) => {
+      const on = x === t;
+      x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1;
+      document.getElementById(x.getAttribute('aria-controls')).hidden = !on;
+    });
+    store.hide();
+  };
+  tabs.forEach((t) => t.addEventListener('click', () => select(t)));
+  list.addEventListener('keydown', (e) => {
+    const i = tabs.indexOf(document.activeElement); if (i < 0) return;
+    const j = e.key === 'ArrowRight' ? (i + 1) % tabs.length : e.key === 'ArrowLeft' ? (i - 1 + tabs.length) % tabs.length : -1;
+    if (j >= 0) { e.preventDefault(); tabs[j].focus(); select(tabs[j]); }
+  });
+});
+document.addEventListener('click', (e) => { const g = e.target.closest('[data-goto]'); if (g) document.getElementById(g.dataset.goto).click(); });
+
 // ---------- copy buttons
+const toast = $('#toast');
 document.querySelectorAll('.copy').forEach((b) => b.addEventListener('click', async () => {
   const el = $(b.dataset.copy);
   const text = 'value' in el && el.tagName !== 'CODE' ? el.value : el.textContent;
-  const label = b.textContent;
-  try { await navigator.clipboard.writeText(text); b.textContent = 'Copied'; }
-  catch { b.textContent = 'Select and copy'; }
-  setTimeout(() => { b.textContent = label; }, 1200);
+  try { await navigator.clipboard.writeText(text); toast.textContent = 'Copied'; }
+  catch { toast.textContent = 'Copy failed: select the text and copy it'; }
+  toast.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => toast.classList.remove('on'), 1400);
 }));
